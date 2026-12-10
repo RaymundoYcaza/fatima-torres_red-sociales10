@@ -188,3 +188,22 @@ export function sanitizeProgress(raw: unknown): Progress {
   }
   return clean
 }
+
+/**
+ * Códigos de estudiante asignados por el colegio: FHR-01 a FHR-40.
+ * Son un identificador local, no una credencial: viajan dentro del APK y
+ * cualquiera puede leerlos. Ver AGENTS.md §14.
+ */
+export const STUDENT_CODES: readonly string[] = Array.from({ length: 40 }, (_, index) =>
+  `FHR-${String(index + 1).padStart(2, '0')}`,
+)
+
+/** Quita espacios y pasa a mayúsculas para comparar contra la lista. */
+export function normalizeStudentCode(input: string): string {
+  return input.replace(/\s+/g, '').toUpperCase()
+}
+
+export function isValidStudentCode(input: string): boolean {
+  return STUDENT_CODES.includes(normalizeStudentCode(input))
+}
+

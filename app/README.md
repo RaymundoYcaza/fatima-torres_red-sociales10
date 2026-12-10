@@ -2,13 +2,14 @@
 
 Aplicación Android de repaso de **Estudios Sociales** para décimo año de Educación General Básica.
 Dos módulos: **Cartografía** y **Sectores económicos del Ecuador**. Funciona sin conexión, sin
-cuentas y guarda el avance en el propio dispositivo.
+cuentas y guarda el avance en el propio dispositivo. Cada estudiante entra con un código local
+(`FHR-01` a `FHR-40`) que se muestra en pantalla.
 
 Ionic React + Vite + TypeScript, empaquetada para Android con Capacitor.
 
 ## Estado actual
 
-- Base funcional y verificada en navegador: 56 comprobaciones automáticas correctas
+- Base funcional y verificada en navegador: 79 comprobaciones automáticas correctas
   (`npm run verify:web`).
 - **APK pendiente**: esta máquina todavía no tiene JDK 17 ni Android SDK.
 - Contenido pedagógico **en borrador**, marcado como tal en la interfaz, hasta que la docente de
@@ -44,11 +45,12 @@ Salida del APK: `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ```
 src/
-  data/content.ts      # módulos, pasos, ejercicios y utilidades de progreso
-  storage.ts           # persistencia con @capacitor/preferences
-  App.tsx              # navegación por estados, progreso, reinicio, botón Atrás
+  data/content.ts      # módulos, pasos, ejercicios, códigos y utilidades
+  storage.ts           # sesión y progreso con @capacitor/preferences
+  App.tsx              # navegación por estados, sesión, reinicio, botón Atrás
   screens/
-    HomeScreen.tsx     # dos módulos y avance general
+    EntryScreen.tsx    # entrada por código FHR-01 a FHR-40
+    HomeScreen.tsx     # código activo, dos módulos y avance general
     ModuleScreen.tsx   # pasos del módulo y botón Continuar
     StepScreen.tsx     # lectura, ejemplo y ejercicio con retroalimentación
   components/          # encabezado, barra de progreso, aviso de borrador
@@ -57,13 +59,27 @@ scripts/
   verify-web.mjs       # verificación automática sobre dist/
 ```
 
+## Código de estudiante
+
+- Lista fija `FHR-01` a `FHR-40`, definida en `content.ts`. Acepta minúsculas y espacios y
+  normaliza antes de validar.
+- Es un **identificador local**, no una credencial: viaja dentro del APK y cualquiera puede
+  leerlo. No protege contenido.
+- La app no guarda nombres ni envía el código a ningún sitio. La relación código–estudiante la
+  custodia el colegio, fuera del APK.
+- Un solo estudiante activo por dispositivo. "Cambiar de estudiante" borra el avance del código
+  anterior tras pedir confirmación.
+- La identificación se verifica en la pantalla de inicio, que muestra el código. No hay reporte
+  ni consulta remota.
+
 ## Progreso
 
-- Clave: `redsociales10.progress.v1`.
-- Formato: `{ [moduleId]: string[] }` con los `id` de ejercicios completados.
+- Clave: `redsociales10.session.v2`.
+- Formato: `{ studentCode: string, progress: { [moduleId]: string[] } }`.
 - En web, `@capacitor/preferences` usa `localStorage` con el prefijo `CapacitorStorage.`.
-- `sanitizeProgress()` descarta módulos y ejercicios desconocidos al leer, para que un cambio de
-  contenido no rompa la app.
+- `sanitizeSession()` y `sanitizeProgress()` descartan códigos, módulos y ejercicios
+  desconocidos al leer, para que un cambio de contenido no rompa la app.
+- La versión anterior (`redsociales10.progress.v1`, sin código) se ignora.
 
 ## Accesibilidad
 
@@ -71,6 +87,8 @@ scripts/
   cada opción lleva además texto y símbolo.
 - Objetivos táctiles de al menos 44 px (52–56 px en las acciones principales).
 - Etiquetas `aria-label` en botones y barra de progreso; el foco pasa al título en cada pantalla.
+- El campo del código tiene etiqueta asociada, texto de ayuda, `aria-invalid` y error anunciado
+  con `role="alert"`.
 - Texto escalable: probado con la raíz al 200 % y pantalla de 320 px sin desborde horizontal.
 - Respeta `prefers-reduced-motion` y `prefers-contrast: more`.
 
@@ -82,13 +100,15 @@ scripts/
 - Navegación por estados en lugar de router: la app tiene tres pantallas y así el botón físico
   Atrás de Android se controla explícitamente.
 - Sin fuentes web ni recursos remotos: todo el contenido viaja dentro del APK.
+- El código de estudiante se guarda en el mismo registro que el avance, con un solo estudiante
+  activo por dispositivo, para no acumular datos de varios menores.
 
 ## Pendiente
 
 1. Instalar JDK 17 + Android SDK y generar el APK.
-2. Ejecutar los 7 criterios de aceptación del `AGENTS.md` en un teléfono real y registrar la
+2. Ejecutar los criterios de aceptación (§7 del `AGENTS.md`) en un teléfono real y registrar la
    evidencia (versión, modelo, Android, fecha, caso, resultado y captura del APK).
-3. Validar el contenido con la docente.
+3. Validar el contenido y la lista de códigos con la docente.
 4. Definir mapas (se propone esquema SVG propio), icono/splash y firma de la entrega.
 5. Revisar el tamaño del bundle (1,4 MB de JS): aceptable para uso sin conexión, optimizable
    con carga diferida por módulo.

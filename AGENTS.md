@@ -33,7 +33,7 @@ y guardar el progreso en el dispositivo, sin cuentas ni servidor.
 | Progreso | Guardado local por módulo y por ejercicio. Visible en inicio y en cada módulo. |
 | Reinicio | Borrar el progreso con confirmación. |
 | Sin conexión | Todo el contenido y los recursos van dentro del APK. Nada de red en tiempo de ejecución. |
-| Sin cuentas | No pedir nombre, correo ni código. Sin backend. |
+| Sin cuentas | No pedir nombre ni correo. Sin backend. El código de estudiante (FHR-01 a FHR-40) es un identificador local aprobado por el colegio; ver §14. |
 | Accesibilidad | Contraste alto, objetivos táctiles ≥ 44 px, etiquetas `aria-label`, texto escalable. |
 | Idioma | Español (es-EC). |
 
@@ -90,12 +90,14 @@ Cada ejercicio debe explicar **por qué** la respuesta es correcta, no solo marc
 Pruebas sobre el APK instalado en un teléfono Android real:
 
 1. Instala y abre **sin conexión** (activar modo avión antes del primer arranque).
-2. Se ven los dos módulos y el avance en cero.
-3. Se completa un ejercicio correcto y otro incorrecto; en ambos aparece la explicación.
-4. El avance sube de 0 a 1 y se conserva tras **cerrar y volver a abrir** la app.
-5. "Reiniciar progreso" pide confirmación y vuelve a cero.
-6. Ninguna pantalla depende de internet ni muestra errores de red.
-7. Registrar para la tesis: versión del APK, modelo del dispositivo, versión de Android, fecha,
+2. Pide un código de estudiante, acepta `FHR-01` a `FHR-40` y lo muestra en la pantalla de inicio.
+3. Se ven los dos módulos y el avance en cero.
+4. Se completa un ejercicio correcto y otro incorrecto; en ambos aparece la explicación.
+5. El avance sube de 0 a 1 y se conserva tras **cerrar y volver a abrir** la app.
+6. "Reiniciar progreso" pide confirmación y vuelve a cero.
+7. "Cambiar de estudiante" pide confirmación y vuelve a la pantalla del código.
+8. Ninguna pantalla depende de internet ni muestra errores de red.
+9. Registrar para la tesis: versión del APK, modelo del dispositivo, versión de Android, fecha,
    caso de prueba, resultado y captura.
 
 ## 8. Compilación del APK
@@ -160,7 +162,8 @@ No tocar desde aquí. Vive en `P:\Tesis-Torres`.
 1. **No inventar datos** de investigación: ni participantes, ni resultados, ni cifras.
 2. No usar `DATOS-ENCUESTA-RED-2026.xlsx`: contiene nombres ficticios (Faker). No es evidencia.
 3. No afirmar mejoras de aprendizaje ni usabilidad medida con estudiantes.
-4. Mantener la app **sin conexión** y **sin datos personales**.
+4. Mantener la app **sin conexión** y **sin datos personales**. La única excepción es el código
+   de estudiante, que se guarda localmente y no se transmite (§14).
 5. El contenido pedagógico es un borrador: marcarlo como tal hasta que la docente lo valide.
 6. Capturas para la tesis: tomarlas del APK real, no de maquetas.
 7. No modificar documentos de `P:\Tesis-Torres` sin instrucción explícita.
@@ -173,3 +176,22 @@ No tocar desde aquí. Vive en `P:\Tesis-Torres`.
 - Universidad de Guayaquil · Facultad de Filosofía, Letras y Ciencias de la Educación
 - Carrera en portada: `CARRERA SISTEMAS MULTIMEDIA - SEMESTRAL` (pendiente de cotejo institucional)
 - Título del trabajo: «Recursos educativos digitales para mejorar el aprendizaje de Estudios Sociales»
+
+## 14. Excepción aprobada: código de estudiante
+
+El colegio exigió que cada estudiante ingrese con un código propio (`FHR-01` a `FHR-40`) para
+poder identificarlo. La excepción se aprobó con estas condiciones:
+
+- El código se guarda **solo en el dispositivo**, junto con el avance. No se envía a ningún
+  servidor ni se comparte con terceros.
+- No se guardan nombres, correos ni documentos. La relación entre cada código y un estudiante
+  la custodia el colegio y no forma parte del APK.
+- Hay **un solo estudiante activo por dispositivo**. "Cambiar de estudiante" borra la sesión
+  anterior después de pedir confirmación.
+- **No es autenticación**: los 40 códigos viajan dentro del APK y pueden leerse. No protege
+  contenido ni impide que alguien use el código de otra persona.
+- La app **no recolecta ni permite consultar resultados** desde fuera del teléfono. La
+  identificación se verifica viendo la pantalla del estudiante.
+- El código es un dato personal pseudonimizado de un menor. Si en el futuro se quisiera
+  recolectar o centralizar resultados, haría falta base legal, autorización de los
+  representantes legales y un cambio de alcance aprobado por la docente y el tutor.

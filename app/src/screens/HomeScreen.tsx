@@ -12,8 +12,10 @@ import {
 
 type Props = {
   progress: Progress
+  studentCode: string
   onOpenModule: (moduleId: string) => void
   onRequestReset: () => void
+  onRequestChangeStudent: () => void
 }
 
 function moduleStatus(done: number, total: number): string {
@@ -22,7 +24,13 @@ function moduleStatus(done: number, total: number): string {
   return 'En curso'
 }
 
-export function HomeScreen({ progress, onOpenModule, onRequestReset }: Props) {
+export function HomeScreen({
+  progress,
+  studentCode,
+  onOpenModule,
+  onRequestReset,
+  onRequestChangeStudent,
+}: Props) {
   const doneTotal = completedTotal(progress)
 
   return (
@@ -32,6 +40,10 @@ export function HomeScreen({ progress, onOpenModule, onRequestReset }: Props) {
         <main className="page">
           <h1 tabIndex={-1}>Repaso de Estudios Sociales</h1>
           <p className="lead">Décimo año de Educación General Básica</p>
+
+          <p className="student-chip">
+            Código de estudiante: <strong>{studentCode}</strong>
+          </p>
 
           <section className="panel" aria-labelledby="avance-heading">
             <h2 id="avance-heading">Tu avance</h2>
@@ -80,6 +92,9 @@ export function HomeScreen({ progress, onOpenModule, onRequestReset }: Props) {
           <DraftNotice />
 
           <div className="reset-zone">
+            <button type="button" className="secondary-action" onClick={onRequestChangeStudent}>
+              Cambiar de estudiante
+            </button>
             <button type="button" className="danger-action" onClick={onRequestReset}>
               Reiniciar progreso
             </button>

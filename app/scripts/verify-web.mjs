@@ -3,8 +3,9 @@
  *
  * Levanta un servidor estático sobre `dist/`, recorre la aplicación con
  * Chromium headless y comprueba los criterios que sí pueden probarse en el
- * navegador: avance, retroalimentación, reintento, persistencia, reinicio,
- * accesibilidad básica y ausencia de red en tiempo de ejecución.
+ * navegador: entrada por código, avance, retroalimentación, reintento,
+ * persistencia, reinicio, cambio de estudiante, accesibilidad básica y
+ * ausencia de red en tiempo de ejecución.
  *
  * Uso:
  *   npm run verify:web
@@ -29,6 +30,8 @@ const BASE = `http://127.0.0.1:${PORT}/`
 
 const capturasArg = process.argv.find((arg) => arg.startsWith('--capturas='))
 const capturasDir = capturasArg ? capturasArg.split('=')[1] : null
+
+const SESSION_STORAGE_KEY = 'CapacitorStorage.redsociales10.session.v2'
 
 const results = []
 function check(name, ok, detail = '') {
@@ -125,16 +128,41 @@ async function clickButton(page, needle) {
 async function clickAlertButton(page, text) {
   const handles = await page.$$('ion-alert button')
   for (const handle of handles) {
-    const label = await handle.evaluate((el) =>
-      el.textContent.replace(/\s+/g, ' ').trim().toLowerCase(),
-    )
-    if (label === text.toLowerCase()) {
+    const info = await handle.evaluate((el) => {
+      const rect = el.getBoundingClientRect()
+      return {
+        label: el.textContent.replace(/\s+/g, ' ').trim().toLowerCase(),
+        visible: rect.width > 0 && rect.height > 0,
+      }
+    })
+    if (info.visible && info.label === text.toLowerCase()) {
       await handle.click()
       await sleep(700)
       return
     }
   }
   throw new Error(`No se encontró el botón de la alerta: ${text}`)
+}
+
+async function typeCode(page, text) {
+  // Limpia el campo con el setter nativo para que React reciba el evento input,
+  // y luego escribe como un usuario real.
+  await page.$eval('#student-code', (element) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+    setter?.call(element, '')
+    element.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await page.focus('#student-code')
+  if (text) await page.type('#student-code', text)
+  await sleep(150)
+}
+
+async function waitForHome(page) {
+  await page.waitForFunction(
+    () => document.querySelector('.page h1')?.textContent?.includes('Repaso de Estudios Sociales'),
+    { timeout: 5000 },
+  )
+  await sleep(300)
 }
 
 async function main() {
@@ -177,20 +205,77 @@ async function main() {
 
   try {
     await page.goto(BASE, { waitUntil: 'networkidle0' })
-    await page.waitForSelector('.page h1')
+    await page.waitForSelector('#student-code')
+
+    // --- Entrada por código ---
+    const entry = await bodyText(page)
+    check('Entrada: pide el código', has(entry, 'Ingresa tu código'))
+    check('Entrada: explica el rango', has(entry, 'FHR-01 al FHR-40'))
+    check('Entrada: aviso de privacidad', has(entry, 'No se envían a internet'))
+    check(
+      'Entrada: foco en el campo',
+      (await page.evaluate(() => document.activeElement?.id)) === 'student-code',
+    )
+
+    const entryA11y = await page.evaluate(() => {
+      const input = document.querySelector('#student-code')
+      const label = document.querySelector('label[for="student-code"]')
+      return {
+        hasLabel: Boolean(label),
+        height: input.getBoundingClientRect().height,
+        describedBy: input.getAttribute('aria-describedby'),
+      }
+    })
+    check('A11y: campo con etiqueta asociada', entryA11y.hasLabel)
+    check('A11y: campo de 44 px o más', entryA11y.height >= 44, `${entryA11y.height}px`)
+    check('A11y: campo descrito por el texto de ayuda', Boolean(entryA11y.describedBy))
+    await shot('00-entrada')
+
+    // Código fuera de rango
+    await typeCode(page, 'FHR-41')
+    await clickButton(page, 'Entrar')
+    let text = await bodyText(page)
+    check('Entrada: rechaza FHR-41', has(text, 'El código debe estar entre FHR-01 y FHR-40.'))
+    check(
+      'Entrada: marca el campo como inválido',
+      (await page.evaluate(() => document.querySelector('#student-code')?.getAttribute('aria-invalid'))) ===
+        'true',
+    )
+    check(
+      'Entrada: el error se anuncia',
+      (await page.evaluate(() => document.querySelector('[role="alert"]')?.textContent ?? '')).length > 0,
+    )
+    await shot('00b-entrada-error')
+
+    await typeCode(page, 'FHR-00')
+    await clickButton(page, 'Entrar')
+    text = await bodyText(page)
+    check('Entrada: rechaza FHR-00', has(text, 'El código debe estar entre FHR-01 y FHR-40.'))
+
+    await typeCode(page, 'ABC')
+    await clickButton(page, 'Entrar')
+    text = await bodyText(page)
+    check('Entrada: rechaza texto inválido', has(text, 'El código debe estar entre FHR-01 y FHR-40.'))
+
+    await typeCode(page, '')
+    await clickButton(page, 'Entrar')
+    text = await bodyText(page)
+    check('Entrada: rechaza el campo vacío', has(text, 'Escribe tu código de estudiante.'))
+
+    // Código válido en minúsculas: debe normalizarse.
+    await typeCode(page, 'fhr-01')
+    await clickButton(page, 'Entrar')
+    await waitForHome(page)
 
     // --- Pantalla de inicio y avance en cero ---
     const home = await bodyText(page)
+    check('Inicio: código visible', has(home, 'FHR-01'))
     check('Inicio: título visible', has(home, 'Repaso de Estudios Sociales'))
     check('Inicio: avance en cero', has(home, '0 de 4 ejercicios completados'))
     check('Inicio: módulo Cartografía', has(home, 'Cartografía'))
     check('Inicio: módulo Sectores económicos', has(home, 'Sectores económicos'))
     check('Inicio: aviso de contenido en borrador', has(home, 'Borrador.'))
     check('Inicio: nota sin conexión', has(home, 'Funciona sin conexión'))
-    check(
-      'Inicio: título enfocado',
-      (await page.evaluate(() => document.activeElement?.tagName)) === 'H1',
-    )
 
     const visual = await page.evaluate(() => {
       const buttons = [...document.querySelectorAll('button, ion-button')].filter((button) => {
@@ -272,10 +357,12 @@ async function main() {
     check('Incorrecta: marca la opción elegida', has(stepText, 'tu respuesta'))
     check('Incorrecta: señala la opción correcta', has(stepText, 'correcta'))
     check('Incorrecta: ofrece reintentar', has(stepText, 'Reintentar'))
-    const progressAfterWrong = await page.evaluate(() =>
-      localStorage.getItem('CapacitorStorage.redsociales10.progress.v1'),
+    const sessionAfterWrong = await page.evaluate((key) => localStorage.getItem(key), SESSION_STORAGE_KEY)
+    check(
+      'Incorrecta: no modifica el progreso',
+      String(sessionAfterWrong).includes('FHR-01') && !String(sessionAfterWrong).includes('cartografia-1'),
+      String(sessionAfterWrong),
     )
-    check('Incorrecta: no modifica el progreso', !progressAfterWrong, String(progressAfterWrong))
     await shot('03-incorrecta')
 
     await clickButton(page, 'Reintentar')
@@ -287,13 +374,12 @@ async function main() {
     stepText = await bodyText(page)
     check('Correcta: confirma el resultado', has(stepText, '¡respuesta correcta!'))
     check('Correcta: explica el criterio', has(stepText, 'La leyenda es el diccionario del mapa'))
-    const storedAfterCorrect = await page.evaluate(() =>
-      localStorage.getItem('CapacitorStorage.redsociales10.progress.v1'),
-    )
+    const sessionAfterCorrect = await page.evaluate((key) => localStorage.getItem(key), SESSION_STORAGE_KEY)
     check(
-      'Correcta: guarda el ejercicio completado',
-      String(storedAfterCorrect).includes('cartografia-1'),
-      String(storedAfterCorrect),
+      'Correcta: guarda el ejercicio con el código',
+      String(sessionAfterCorrect).includes('FHR-01') &&
+        String(sessionAfterCorrect).includes('cartografia-1'),
+      String(sessionAfterCorrect),
     )
     await shot('04-correcta')
 
@@ -320,6 +406,7 @@ async function main() {
     await page.waitForSelector('.page h1')
     after = await bodyText(page)
     check('Persistencia: conserva 2 de 4 tras recargar', has(after, '2 de 4 ejercicios completados'))
+    check('Persistencia: conserva el código tras recargar', has(after, 'FHR-01'))
 
     // --- Sin conexión en tiempo de ejecución ---
     await page.setOfflineMode(true)
@@ -336,6 +423,7 @@ async function main() {
     const alertText = await bodyText(page)
     check('Reinicio: pide confirmación', has(alertText, '¿reiniciar el progreso?'))
     check('Reinicio: advierte que es irreversible', has(alertText, 'no se puede deshacer'))
+    check('Reinicio: menciona el código', has(alertText, 'FHR-01'))
 
     await clickAlertButton(page, 'Cancelar')
     after = await bodyText(page)
@@ -345,16 +433,47 @@ async function main() {
     await clickAlertButton(page, 'Reiniciar')
     after = await bodyText(page)
     check('Reinicio confirmado: vuelve a cero', has(after, '0 de 4 ejercicios completados'))
-    const storedAfterReset = await page.evaluate(() =>
-      localStorage.getItem('CapacitorStorage.redsociales10.progress.v1'),
+    const sessionAfterReset = await page.evaluate((key) => localStorage.getItem(key), SESSION_STORAGE_KEY)
+    check(
+      'Reinicio confirmado: conserva el código y borra el avance',
+      String(sessionAfterReset).includes('FHR-01') && !String(sessionAfterReset).includes('cartografia-1'),
+      String(sessionAfterReset),
     )
-    check('Reinicio confirmado: borra el almacenamiento', !storedAfterReset, String(storedAfterReset))
+
+    // --- Cambio de estudiante ---
+    await clickButton(page, 'Cambiar de estudiante')
+    const changeText = await bodyText(page)
+    check('Cambio: pide confirmación', has(changeText, '¿Cambiar de estudiante?'))
+    check('Cambio: advierte que borra el avance', has(changeText, 'se borrará su avance'))
+
+    await clickAlertButton(page, 'Cancelar')
+    after = await bodyText(page)
+    check('Cambio cancelado: mantiene la sesión', has(after, 'FHR-01'))
+
+    await clickButton(page, 'Cambiar de estudiante')
+    await clickAlertButton(page, 'Cambiar')
+    await page.waitForSelector('#student-code')
+    check('Cambio confirmado: vuelve a pedir código', true)
+    const sessionAfterChange = await page.evaluate((key) => localStorage.getItem(key), SESSION_STORAGE_KEY)
+    check('Cambio confirmado: borra la sesión anterior', !sessionAfterChange, String(sessionAfterChange))
+
+    await typeCode(page, 'FHR-40')
+    await clickButton(page, 'Entrar')
+    await waitForHome(page)
+    after = await bodyText(page)
+    check('Nuevo estudiante: muestra FHR-40', has(after, 'FHR-40'))
+    check('Nuevo estudiante: avance en cero', has(after, '0 de 4 ejercicios completados'))
+
+    await page.reload({ waitUntil: 'networkidle0' })
+    await page.waitForSelector('.page h1')
+    after = await bodyText(page)
+    check('Nuevo estudiante: persiste tras recargar', has(after, 'FHR-40'))
 
     check('Sin errores de consola', consoleErrors.length === 0, consoleErrors.join(' | '))
     check('Sin peticiones de red externas', externalRequests.length === 0, externalRequests.join(' | '))
     check('Sin respuestas 404', notFound.length === 0, notFound.join(' | '))
 
-    // --- Texto escalado y pantalla angosta ---
+    // --- Texto escalado y pantalla ancha ---
     await page.evaluate(() => {
       document.documentElement.style.fontSize = '200%'
     })

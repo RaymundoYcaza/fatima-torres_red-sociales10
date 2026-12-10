@@ -81,6 +81,82 @@ ion-title {
   font-weight: 700;
 }
 
+/* ---------- Entrada por código ---------- */
+
+.entry form {
+  margin-top: 1.5rem;
+}
+
+.entry label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+}
+
+.text-input::placeholder {
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  opacity: 1;
+}
+
+.text-input--error {
+  border-color: var(--wrong);
+  background: var(--wrong-surface);
+}
+
+/* Anillo azul para distinguirlo del borde negro del campo. */
+.text-input:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.field-help {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.field-error {
+  margin: 0.5rem 0 0;
+  color: var(--wrong);
+  font-weight: 700;
+}
+
+.privacy-note {
+  margin-top: 2rem;
+  padding: 0.875rem 1rem;
+  background: var(--surface);
+  border-left: 6px solid var(--primary);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.student-chip {
+  display: inline-block;
+  margin: 0 0 1.25rem;
+  padding: 0.35rem 0.85rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
 /* ---------- Estructura de página ---------- */
 
 .page {
@@ -505,6 +581,11 @@ ion-progress-bar {
   margin-top: 2.5rem;
   padding-top: 1.25rem;
   border-top: 2px solid var(--surface-strong);
+}
+
+.reset-zone .secondary-action {
+  margin-top: 0;
+  margin-bottom: 0.75rem;
 }
 
 /* ---------- Accesibilidad ---------- */
