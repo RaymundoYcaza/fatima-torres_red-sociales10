@@ -1,0 +1,35 @@
+{
+  "name": "redsociales10",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "RED-Sociales 10 — repaso sin conexión de Estudios Sociales para décimo año de EGB",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "verify:web": "npm run build && node scripts/verify-web.mjs",
+    "cap:sync": "npm run build && cap sync android",
+    "cap:open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/preferences": "^9.0.2",
+    "@ionic/react": "^9.1.0",
+    "ionicons": "^8.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "puppeteer-core": "^26.1.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.2"
+  }
+}

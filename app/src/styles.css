@@ -1,0 +1,560 @@
+:root {
+  /* Paleta de alto contraste sobre fondo claro.
+     Los pares texto/fondo usados superan 7:1 de contraste. */
+  --bg: #ffffff;
+  --surface: #eef3f9;
+  --surface-strong: #d7e2ef;
+  --text: #0b1220;
+  --muted: #33415c;
+  --primary: #0b4da2;
+  --primary-strong: #073a7d;
+  --on-primary: #ffffff;
+  --correct: #0f5c36;
+  --correct-surface: #e3f5ea;
+  --wrong: #a4161a;
+  --wrong-surface: #fdecec;
+  --border: #0b1220;
+  --focus: #0b1220;
+  --radius: 14px;
+
+  /* Variables de Ionic */
+  --ion-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans',
+    'Helvetica Neue', Arial, sans-serif;
+  --ion-background-color: var(--bg);
+  --ion-text-color: var(--text);
+  --ion-color-primary: #0b4da2;
+  --ion-color-primary-rgb: 11, 77, 162;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #073a7d;
+  --ion-color-primary-tint: #2360ad;
+  --ion-color-danger: #a4161a;
+  --ion-color-danger-rgb: 164, 22, 26;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-shade: #901317;
+  --ion-color-danger-tint: #b02d31;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ion-font-family);
+  font-size: 100%;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+}
+
+ion-content {
+  --background: var(--bg);
+}
+
+ion-app {
+  background: var(--bg);
+}
+
+/* ---------- Encabezado ---------- */
+
+ion-toolbar {
+  --background: var(--primary);
+  --color: var(--on-primary);
+  --border-width: 0;
+  --min-height: 56px;
+}
+
+ion-title {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.header-back {
+  --color: var(--on-primary);
+  --padding-start: 4px;
+  --padding-end: 8px;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+/* ---------- Estructura de página ---------- */
+
+.page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.125rem 3rem;
+}
+
+.page h1 {
+  font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.5rem;
+}
+
+.page h1:focus {
+  outline: none;
+}
+
+.lead {
+  color: var(--muted);
+  margin: 0 0 1.5rem;
+}
+
+.section-heading {
+  font-size: 1.0625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 2rem 0 0.75rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel h2 {
+  font-size: 0.9375rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0 0 0.625rem;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: 3rem;
+  color: var(--muted);
+}
+
+/* ---------- Progreso ---------- */
+
+.progress-text {
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+ion-progress-bar {
+  --background: #ffffff;
+  --progress-background: var(--primary);
+  height: 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* ---------- Lista de módulos ---------- */
+
+.module-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.875rem;
+}
+
+.module-card {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  padding: 1rem;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.module-card:hover {
+  background: var(--surface);
+}
+
+.module-card__title {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.module-card__subtitle {
+  display: block;
+  margin: 0.125rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.module-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge--done {
+  border-color: var(--correct);
+  background: var(--correct-surface);
+  color: var(--correct);
+}
+
+/* ---------- Lista de pasos ---------- */
+
+.step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.step-item:hover {
+  background: var(--surface);
+}
+
+.step-item--done {
+  border-color: var(--correct);
+}
+
+.step-item__kind {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.step-item__title {
+  font-weight: 600;
+}
+
+.step-item .badge {
+  margin-top: 0.35rem;
+}
+
+.step-counter {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* ---------- Botones ---------- */
+
+.primary-action,
+.secondary-action,
+.danger-action {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.primary-action {
+  display: block;
+  margin-top: 1.25rem;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 2px solid var(--primary-strong);
+}
+
+.primary-action:hover {
+  background: var(--primary-strong);
+}
+
+.secondary-action {
+  margin-top: 0.75rem;
+  color: var(--primary-strong);
+  background: #ffffff;
+  border: 2px solid var(--primary-strong);
+}
+
+.secondary-action:hover {
+  background: var(--surface);
+}
+
+.danger-action {
+  min-height: 48px;
+  color: var(--wrong);
+  background: #ffffff;
+  border: 2px solid var(--wrong);
+}
+
+.danger-action:hover {
+  background: var(--wrong-surface);
+}
+
+/* ---------- Ejercicio ---------- */
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  margin-top: 0;
+}
+
+.options {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.875rem 1rem;
+  text-align: left;
+  color: var(--text);
+  font: inherit;
+  background: #ffffff;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.option:hover:not(:disabled) {
+  background: var(--surface);
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.option__letter {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.option__text {
+  flex: 1 1 auto;
+}
+
+.option__mark {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.option--correct {
+  color: var(--correct);
+  background: var(--correct-surface);
+  border-color: var(--correct);
+  font-weight: 700;
+}
+
+.option--wrong {
+  color: var(--wrong);
+  background: var(--wrong-surface);
+  border-color: var(--wrong);
+  font-weight: 700;
+}
+
+.option--muted {
+  color: var(--muted);
+}
+
+/* ---------- Retroalimentación ---------- */
+
+.feedback {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+
+.feedback--idle {
+  margin: 0;
+  padding: 0;
+}
+
+.feedback--correct {
+  border-color: var(--correct);
+  background: var(--correct-surface);
+}
+
+.feedback--wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-surface);
+}
+
+.feedback-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.feedback p {
+  margin: 0.5rem 0;
+}
+
+.feedback p:last-child {
+  margin-bottom: 0;
+}
+
+.feedback-hint {
+  font-size: 0.9375rem;
+}
+
+/* El contenedor de retroalimentación recibe el foco por programa para que los
+   lectores de pantalla anuncien el resultado; no es interactivo, así que no
+   necesita anillo de foco visible. */
+.feedback:focus {
+  outline: none;
+}
+
+/* ---------- Texto de lectura ---------- */
+
+.prose p {
+  margin: 0 0 1rem;
+}
+
+.prose p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Avisos y utilidades ---------- */
+
+.offline-note {
+  margin: 1.5rem 0 0;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.draft-notice {
+  margin: 1.5rem 0 0;
+  padding: 0.875rem 1rem;
+  background: var(--surface);
+  border-left: 6px solid var(--primary);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.draft-notice strong {
+  color: var(--text);
+}
+
+.reset-zone {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--surface-strong);
+}
+
+/* ---------- Accesibilidad ---------- */
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --muted: #0b1220;
+    --surface: #ffffff;
+    --surface-strong: #0b1220;
+  }
+
+  .panel,
+  .option,
+  .step-item,
+  .module-card {
+    border-width: 3px;
+  }
+}
+
+@media (min-width: 700px) {
+  .page {
+    padding: 2rem 2rem 4rem;
+  }
+}

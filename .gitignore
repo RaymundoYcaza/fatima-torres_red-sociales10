@@ -1,0 +1,19 @@
+# Dependencias
+node_modules/
+
+# Salidas de compilación
+app/dist/
+app/.vite/
+*.log
+
+# Android (generado por Capacitor)
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+app/android/.idea/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
